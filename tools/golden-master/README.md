@@ -19,6 +19,13 @@ Captured output contains production data (including user emails from
 `/api/users`), so it is written to `storage/golden-master/<label>/`, which is
 gitignored. Never commit it.
 
+## What it does not cover (gaps)
+
+- **Admin pages and anything that needs a login.** Only anonymous `GET` requests are sent, so no admin screen is captured. The admin API is captured (bearer token), but not the admin HTML. Example of what this misses: CKEditor in the admin forms depends on `<html lang>` = the admin language (`config.admin_locale` / the user's `locale`). With `sr`, CKEditor requests `components/ckeditor4/lang/sr.js`, which does not exist, and no editor starts. Nothing in the golden master shows that. Admin screens are checked in a browser (test server, UPGRADE_PLAN §18.4).
+- **JavaScript behaviour.** Bodies are compared as text. Whether the Vue admin or CKEditor actually start is not checked.
+- **S3.** Dev uses the local disk (UPGRADE_PLAN O1).
+- **Database settings.** A capture shows the result of the settings in the dev database at that moment. A changed setting (e.g. `admin_locale`) shows up as a difference that is not a code change.
+
 ## Files
 
 | File | Purpose |

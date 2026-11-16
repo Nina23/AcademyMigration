@@ -64,6 +64,10 @@ RUN for f in artisan public/index.php public/.htaccess config/app.php routes/web
       fi; \
     done
 
+# The production CKEditor fix (UPGRADE_PLAN "Hand-made changes that a build must not lose"): stop if it is gone.
+RUN grep -qF 'config.allowedContent = true;' public/components/ckeditor4/config.js \
+    || { echo "public/components/ckeditor4/config.js lost the CKEditor fix (config.allowedContent = true)"; exit 1; }
+
 # Runtime directories (storage is a named volume; Docker copies this layout into it when the volume
 # is created). They must exist before artisan runs (the view compiler needs its cache path).
 RUN mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions \
