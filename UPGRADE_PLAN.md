@@ -67,18 +67,19 @@ The first commit `13df0e2` is a copy of the production code (owner, 2026-11-12).
 |---|---|---|
 | `public/components/ckeditor4/config.js` | `CKEDITOR.editorConfig`: `config.allowedContent = true;` and `CKEDITOR.dtd.$removeEmpty = false;` (the only difference from TypiCMS's copy and from CKEditor 4.15.1) | turns off CKEditor's content filter, so images keep their `style` / `width` / `height` attributes and other HTML is saved as entered. Empty elements (icon `<i>`, `<span>`) are kept |
 | `Modules/Files/Presenters/ModulePresenter.php` | `image()` returns `Storage::url($path)` directly, without a Croppa thumbnail (ignores width / height / options) | files are on S3; the file manager, the picker and the lists show the original image from storage |
+| `public/components/ckeditor4/config-full.js`, `config-light.js` | `language: 'en'` instead of `language: $('html').attr('lang')` (owner's decision 2026-11-12, option A) | `<html lang>` in the admin is the admin language (`config.admin_locale` / the user's `locale`). CKEditor ships no `lang/sr.js` / `sr-latn.js` here, and with `sr` it stops with `Cannot set properties of undefined (setting 'dir')`, so no editor appears. CKEditor's own toolbar and dialogs are now always English; the content is not affected |
 
 **The build** (`npm run production`, `webpack.mix.js`) copies from `node_modules/ckeditor4` into `public/components/ckeditor4` and overwrites exactly these:
 - `ckeditor.js`, `contents.css`, `lang/{en,es,fr,nl}.js`;
 - the plugins `dialog`, `dialogadvtab`, `div`, `image`, `image2`, `justify`, `link`, `magicline`, `panelbutton`, `pastefromgdocs`, `pastefromword`, `pastetools`, `scayt`, `showblocks`, `specialchar`, `table`, `tableselection`, `tabletools`, `widget`, `wsc`;
 - `skins/`.
 
-All of them are identical to CKEditor 4.15.1 today. **`config.js` is not one of them**, and neither are `config-full.js`, `config-light.js`, `custom.css` or the plugins `adv_link`, `codemirror`, `oembed` and `uicolor`. The build also writes `public/js/{admin,public}.js`, `public/css/{admin,public}.css` and `public/mix-manifest.json`.
+All of them are identical to CKEditor 4.15.1 today. **`config.js`, `config-full.js` and `config-light.js` are not among them** (so a build keeps both fixes), and neither are `custom.css` or the plugins `adv_link`, `codemirror`, `oembed` and `uicolor`. The build also writes `public/js/{admin,public}.js`, `public/css/{admin,public}.css` and `public/mix-manifest.json`.
 
 **Rules**
 - **`npm ci` only, never `npm update`** (and no `npm install` without the lock file). `package.json` allows `^4.12`, and the lock files pin CKEditor **4.15.1**. A newer 4.x would replace `ckeditor.js`, the skins and the copied plugins next to TypiCMS's older extra plugins. From 4.23 on, CKEditor 4 is the commercial "LTS" line and needs a licence key.
 - **A CKEditor file that has to differ from the original must not be on the copy list above,** or the next build overwrites it. Otherwise it has to come off the list (a `webpack.mix.js` change, needs approval).
-- **The test-server image checks the fix at build time:** `docker/test-server/Dockerfile` stops if `config.js` no longer contains `config.allowedContent = true`.
+- **The test-server image checks both fixes at build time:** `docker/test-server/Dockerfile` stops if `config.js` no longer contains `config.allowedContent = true`, or if `config-full.js` / `config-light.js` no longer contain `language: 'en'`.
 
 **Throwaway build, 2026-11-12.** An LF `git archive` of `a6b91f7` was built in a separate `node:14.21.3` container with `npm ci` and then `npm run production` and `npm run development`. Nothing was built in the project. The result, compared with the committed `public/`:
 
