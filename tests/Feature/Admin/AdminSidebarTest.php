@@ -21,8 +21,19 @@ class AdminSidebarTest extends TestCase
             'media' => ['files', 'galleries'],
             'configuration' => ['categories', 'departments', 'tags', 'menus', 'translations', 'settings'],
             'access' => ['users', 'roles'],
-            'other' => ['newsletters', 'blocks'],
         ], $this->sidebar());
+    }
+
+    public function test_hidden_modules_are_not_in_the_sidebar_but_still_reachable()
+    {
+        $this->actingAs($this->createSuperUser());
+
+        $html = $this->get('/admin/dashboard')->assertOk()->getContent();
+        $this->assertStringNotContainsString('sidebar-item-newsletters', $html);
+        $this->assertStringNotContainsString('sidebar-item-blocks', $html);
+
+        $this->get('/admin/newsletters')->assertOk();
+        $this->get('/admin/blocks')->assertOk();
     }
 
     public function test_only_media_configuration_and_access_have_a_heading()
@@ -33,7 +44,7 @@ class AdminSidebarTest extends TestCase
         foreach (['media', 'configuration', 'access'] as $id) {
             $this->assertMatchesRegularExpression('~<li class="sidebar-panel sidebar-panel-'.$id.'">\s*<a class="sidebar-title~', $html);
         }
-        foreach (['dashboard', 'main', 'other'] as $id) {
+        foreach (['dashboard', 'main'] as $id) {
             $this->assertDoesNotMatchRegularExpression('~<li class="sidebar-panel sidebar-panel-'.$id.'">\s*<a class="sidebar-title~', $html);
         }
     }

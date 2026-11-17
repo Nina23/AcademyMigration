@@ -16,7 +16,8 @@ use Maatwebsite\Sidebar\SidebarManager;
  * permission check of each module stay as the module defines them. An item
  * the user may not see was never added, so it cannot appear here either.
  * Items not listed below go to a last group without heading, in their
- * previous order. Groups without items are not shown.
+ * previous order. Groups without items are not shown. Hidden items are not
+ * shown to anyone; their module and its URLs stay as they are.
  */
 class AdminSidebarLayout
 {
@@ -31,6 +32,11 @@ class AdminSidebarLayout
         'access' => ['Access', ['users', 'roles']],
     ];
 
+    /**
+     * Not shown in the sidebar (unused modules, MODULES_REVIEW.md).
+     */
+    private const HIDDEN = ['newsletters', 'blocks'];
+
     public function compose(View $view)
     {
         /** @var SidebarManager $sidebar */
@@ -39,7 +45,9 @@ class AdminSidebarLayout
         $items = new Collection();
         foreach ($sidebar->getGroups()->sortBy('weight') as $group) {
             foreach ($group->getItems() as $item) {
-                $items->push($item);
+                if (! in_array($item->id, self::HIDDEN, true)) {
+                    $items->push($item);
+                }
             }
         }
         if (Gate::allows('read settings')) {
