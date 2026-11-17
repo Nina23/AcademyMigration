@@ -45,6 +45,7 @@
 /akademija/aktivnosti/dani-vlade-milosevica
 /akademija/studentska-sluzba
 /akademija/biblioteka
+# Advertismentboards removed 2026-11-17 (page 35 unpublished): expected 404 since then
 /oglasna-plocha
 /likovne-umjetnosti/o-programu
 /likovne-umjetnosti/grafika
@@ -151,6 +152,7 @@
 /sr-latn/akademija/aktivnosti/dani-vlade-milosevica
 /sr-latn/akademija/studentska-sluzba
 /sr-latn/akademija/biblioteka
+# Advertismentboards removed 2026-11-17 (page 35 unpublished): expected 404 since then
 /sr-latn/oglasna-ploca
 /sr-latn/likovne-umjetnosti/o-programu
 /sr-latn/likovne-umjetnosti/grafika
@@ -262,6 +264,7 @@
 /en/academy/activities/dani-vlade-milosevica
 /en/academy/student-services
 /en/academy/library
+# Advertismentboards removed 2026-11-17 (page 35 unpublished): expected 404 since then
 /en/board
 /en/fine-arts-new/about
 /en/fine-arts-new/printmaking
@@ -421,6 +424,7 @@
 /sr-latn/oglasnaploca/oglasi/preliminarni-rezultati-za-upis-na-prvi-ciklus-studija-u-drugom-upisnom-roku
 
 # --- admin API, query strings as sent by the Vue admin (ItemList.vue / ItemListTree.vue)
+# Advertismentboards removed 2026-11-17 (page 35 unpublished): expected 404 since then
 API /api/advertismentboards?sort=title_translated&fields[advertismentboards]=id,image_id,status,title&include=image&append=thumb&locale=sr&page=1&per_page=100
 API /api/announcements?sort=title_translated&fields[announcements]=id,image_id,status,title&include=image&append=thumb&locale=sr&page=1&per_page=100
 API /api/banners?sort=title_translated&fields[banners]=id,image_id,status,title&include=image&append=thumb&locale=sr&page=1&per_page=100

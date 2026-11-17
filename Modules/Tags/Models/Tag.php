@@ -10,7 +10,6 @@ use Laracasts\Presenter\PresentableTrait;
 use TypiCMS\Modules\Core\Models\Base;
 use TypiCMS\Modules\History\Traits\Historable;
 use TypiCMS\Modules\Tags\Presenters\ModulePresenter;
-use TypiCMS\Modules\Advertismentboards\Models\Advertismentboard;
 use TypiCMS\Modules\Announcements\Models\Announcement;
 
 class Tag extends Base
@@ -25,11 +24,6 @@ class Tag extends Base
     public function scopePublished(Builder $query): Builder
     {
         return $query;
-    }
-
-    public function advertismentboards(): MorphToMany
-    {
-        return $this->morphedByMany(Advertismentboard::class, 'taggable');
     }
 
     public function uri($locale = null): string

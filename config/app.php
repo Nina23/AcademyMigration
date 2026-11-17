@@ -182,7 +182,6 @@ return [
         TypiCMS\Modules\Search\Providers\ModuleServiceProvider::class,
         TypiCMS\Modules\News\Providers\ModuleServiceProvider::class,
         TypiCMS\Modules\Categories\Providers\ModuleServiceProvider::class,
-        TypiCMS\Modules\Advertismentboards\Providers\ModuleServiceProvider::class,
         TypiCMS\Modules\Galleries\Providers\ModuleServiceProvider::class,
         TypiCMS\Modules\Biographies\Providers\ModuleServiceProvider::class,
         TypiCMS\Modules\Banners\Providers\ModuleServiceProvider::class,

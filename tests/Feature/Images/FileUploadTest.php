@@ -139,7 +139,7 @@ class FileUploadTest extends TestCase
 
     /**
      * Current behaviour: News (like Pages, Banners, Biographies, Categories,
-     * Galleries, Advertismentboards and Files) overrides the presenter's image()
+     * Galleries and Files) overrides the presenter's image()
      * and returns the ORIGINAL file URL — no Croppa resizing — or '' without image.
      */
     public function test_news_images_use_the_original_file_url()

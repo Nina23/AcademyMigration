@@ -6,31 +6,20 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
-use TypiCMS\Modules\Advertismentboards\Models\Advertismentboard;
 use TypiCMS\Modules\Announcements\Models\Announcement;
 use TypiCMS\Modules\Classschedules\Models\Classschedule;
 use TypiCMS\Modules\Classschedules\Models\ClassScheduleItems;
 use TypiCMS\Modules\News\Models\News;
 
 /**
- * The date columns of the 5 module models (declared in $dates up to Laravel 9,
+ * The date columns of the module models (declared in $dates up to Laravel 9,
  * as 'datetime' casts from Laravel 10 on, UPGRADE_PLAN §4): Carbon on read,
  * the same stored format on write, the same JSON, and no false dirty state.
+ * (The Advertismentboards module was removed on 2026-11-16, and its test with it.)
  */
 class DateCastsTest extends TestCase
 {
     private const TRANSLATED = ['sr' => '', 'sr-latn' => '', 'en' => ''];
-
-    public function test_advertismentboard_date()
-    {
-        $board = Advertismentboard::create([
-            'title' => self::TRANSLATED, 'slug' => self::TRANSLATED, 'status' => self::TRANSLATED,
-            'summary' => self::TRANSLATED, 'body' => self::TRANSLATED,
-            'date' => '2026-10-05 10:00:07',
-        ]);
-
-        $this->assertDateColumn($board, 'date', '2026-10-05 10:00:07', '2026-10-05T10:00:07.000000Z');
-    }
 
     public function test_announcement_date_and_expiry()
     {

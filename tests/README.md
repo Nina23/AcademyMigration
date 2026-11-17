@@ -87,7 +87,7 @@ no network; the only test that uses the S3 driver) and one line in
 itself is tested against MinIO with `tools/s3-test/` (not part of the suite).
 
 Since upgrade step 2 (Laravel 10.50.3, PHP 8.2): one test was **added**,
-`Models/DateCastsTest` (5 tests): for Advertismentboard, Announcement,
+`Models/DateCastsTest` (4 tests; 5 until the Advertismentboards module was removed on 2026-11-16): for Announcement,
 Classschedule, ClassScheduleItems and News, the date attributes are Carbon on
 read, stored as `Y-m-d H:i:s` / `Y-m-d`, serialized by `serializeDate()` and not
 dirty after re-assigning the same value. Written on Laravel 9 with `$dates`
