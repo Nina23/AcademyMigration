@@ -1,0 +1,80 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use Tests\TestCase;
+
+/**
+ * Admin sidebar order and group headings (App\Composers\AdminSidebarLayout).
+ * Each item keeps its module's permission check: a user only sees the items
+ * of the modules they may read, in the same order.
+ */
+class AdminSidebarTest extends TestCase
+{
+    public function test_superuser_sees_every_item_in_the_agreed_order()
+    {
+        $this->actingAs($this->createSuperUser());
+
+        $this->assertSame([
+            'dashboard' => ['dashboard'],
+            'main' => ['news', 'announcements', 'biographies', 'pages', 'banners', 'classschedules'],
+            'media' => ['files', 'galleries'],
+            'configuration' => ['categories', 'departments', 'tags', 'menus', 'translations', 'settings'],
+            'access' => ['users', 'roles'],
+            'other' => ['newsletters', 'blocks'],
+        ], $this->sidebar());
+    }
+
+    public function test_only_media_configuration_and_access_have_a_heading()
+    {
+        $this->actingAs($this->createSuperUser());
+        $html = $this->get('/admin/dashboard')->assertOk()->getContent();
+
+        foreach (['media', 'configuration', 'access'] as $id) {
+            $this->assertMatchesRegularExpression('~<li class="sidebar-panel sidebar-panel-'.$id.'">\s*<a class="sidebar-title~', $html);
+        }
+        foreach (['dashboard', 'main', 'other'] as $id) {
+            $this->assertDoesNotMatchRegularExpression('~<li class="sidebar-panel sidebar-panel-'.$id.'">\s*<a class="sidebar-title~', $html);
+        }
+    }
+
+    public function test_an_editor_sees_only_the_modules_they_may_read()
+    {
+        $this->actingAs($this->createUserWithPermissions([
+            'see dashboard', 'read news', 'read announcements', 'read biographies',
+            'read classschedules', 'read files', 'read galleries',
+        ]));
+
+        $this->assertSame([
+            'dashboard' => ['dashboard'],
+            'main' => ['news', 'announcements', 'biographies', 'classschedules'],
+            'media' => ['files', 'galleries'],
+        ], $this->sidebar());
+    }
+
+    public function test_settings_item_needs_read_settings()
+    {
+        $this->actingAs($this->createUserWithPermissions(['see dashboard', 'read settings']));
+
+        $this->assertSame([
+            'dashboard' => ['dashboard'],
+            'configuration' => ['settings'],
+        ], $this->sidebar());
+    }
+
+    /**
+     * Group id => item ids, in the order the dashboard page renders them.
+     */
+    private function sidebar(): array
+    {
+        $html = $this->get('/admin/dashboard')->assertOk()->getContent();
+        preg_match_all('~<li class="sidebar-panel sidebar-panel-([a-z]+)">(.*?)</ul>\s*</li>~s', $html, $groups, PREG_SET_ORDER);
+        $sidebar = [];
+        foreach ($groups as [, $id, $body]) {
+            preg_match_all('~<li class="sidebar-item-([a-z]+)~', $body, $items);
+            $sidebar[$id] = $items[1];
+        }
+
+        return $sidebar;
+    }
+}

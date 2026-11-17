@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Composers\AdminSidebarLayout;
 use App\Filesystem\AwsS3V3Adapter;
 use App\Pagination\LengthAwarePaginator;
 use App\Routing\RouteCollection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -77,6 +79,15 @@ class AppServiceProvider extends ServiceProvider
          */
         Blade::directive('context', function ($expression) {
             return '@context'.($expression === null || $expression === '' ? '' : '('.$expression.')');
+        });
+
+        /*
+         * Order and group headings of the admin sidebar (App\Composers\AdminSidebarLayout).
+         * Registered once every provider has booted, so it runs after all module
+         * sidebar composers, including Pages (registered after the App providers).
+         */
+        $this->app->booted(function () {
+            View::composer('core::admin._sidebar', AdminSidebarLayout::class);
         });
     }
 }
