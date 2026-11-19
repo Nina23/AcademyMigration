@@ -152,7 +152,7 @@ without it (3 of 4). No other test changed. Suite: 87 tests, 632 assertions.
 | 5 | Empty/null translations are silently dropped from the JSON when an attribute is written (Spatie 4.6). | Pinned (current behaviour) |
 | 6 | `Historable` "updated" listener reads `$model->original[$key]`; updating an attribute not set on the same in-memory instance that was just created throws. | Documented |
 | 7 | Uploads with no `description`/`alt_attribute` → 500 (NOT NULL + `CHECK(json_valid)`); the admin always sends them. Empty/truncated uploads → 500 (`getimagesize()` read error). | Documented |
-| 8 | One production announcement has `program = null`; `formatted_program` then raises an error (warning → exception) wherever it is rendered. | Documented |
+| 8 | One production announcement has `program = null`; `formatted_program` then raised an error (warning → exception) wherever it was rendered. Fixed 2026-11-19: a missing or invalid program is an empty list (`Admin/AnnouncementsAdminFormTest`). | Fixed |
 | 9 | Migrations cannot build a fresh database (ordering) and differ from the production schema. | Documented |
 | 10 | `UserFactory` references non-existent `App\Models\User`; stock seeders use en/fr/nl. | Documented |
 | 11 | `ClassScheduleItems` overrides Eloquent's internal `$relations` property. No visible effect found. | Documented |

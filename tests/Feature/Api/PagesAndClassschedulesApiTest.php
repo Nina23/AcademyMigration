@@ -24,7 +24,7 @@ class PagesAndClassschedulesApiTest extends TestCase
         $response = $this->getJson($url, $headers)->assertOk();
 
         $response->assertJsonStructure([['id', 'position', 'parent_id', 'module', 'is_home', 'title_translated', 'status_translated', 'uri_translated', 'data', 'isLeaf', 'isExpanded', 'children']]);
-        $this->assertSame([1, 2], array_column($response->json(), 'id'));   // roots, by position
+        $this->assertSame([1, 2, 4], array_column($response->json(), 'id'));   // roots, by position (4: announcements)
         $this->assertSame('Novosti', $response->json('1.title_translated'));
         $this->assertTrue($response->json('1.isLeaf'));                       // module page
         $this->assertFalse($response->json('0.isLeaf'));

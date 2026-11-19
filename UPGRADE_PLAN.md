@@ -443,7 +443,7 @@ No `${var}` interpolation, `each()`, `create_function`, `utf8_encode`, `get_clas
 |---|---|---|
 | String↔number comparison (PHP 8.0) | `$category_id==0`, `$tag_id==0`, `$program_id==3`, `$this->year == 1` | inputs are `null`/numeric strings (`ConvertEmptyStringsToNull` turns `''` into `null`), so results are the same |
 | Warnings instead of notices (undefined index/variable) | Newsletters `$message`, Biographies `$view->page`, `Historable` `$model->original[$key]` | Laravel already converted notices to exceptions, so the outcome is the same 500 |
-| `TypeError` for internal functions | `Announcement::getFormattedProgramAttribute` with `program = null` (known issue #8) | was a warning→exception, now a TypeError→exception: the same 500 |
+| `TypeError` for internal functions | `Announcement::getFormattedProgramAttribute` with `program = null` (known issue #8) | was a warning→exception, now a TypeError→exception: the same 500. **Fixed 2026-11-19** (§21): a missing program is an empty list |
 | Deprecation: null to non-nullable internal parameter (8.1) | several `json_decode/explode/mb_*` | logged only |
 | Float-to-int implicit conversion (8.1) | `Files` presenter `$suffixes[floor($base)]` | `floor()` is integral, no deprecation |
 | **New native `mb_ucfirst()` in PHP 8.4** | `app/helpers.php` defines it only `if (!function_exists(...))`, so on 8.4 PHP's native one is used | only caller is `typicms:create` (artisan scaffolding). Native uses title case: differs only for single-codepoint digraphs (ǆ/ǉ/ǌ). No runtime effect. No change proposed |
@@ -897,3 +897,19 @@ Visible admin changes, approved by the owner. The public site is unchanged.
 - The golden master covers no admin page; the sidebar is checked by `Admin/AdminSidebarTest` and in the browser.
 
 **Deploy:** the O6 steps (`view:clear`, `cache:clear`, `config:clear`); then the role steps of O19 in the production admin, and the O19 check per role.
+
+## 21. Announcements admin form: year and expiry required, program optional (2026-11-19, branch `fixes/testing-feedback`)
+
+**Model change** (`Modules/Announcements/Models/Announcement.php`, a local module, not a pinned package): `getFormattedProgramAttribute()` and `getFormattedProgramOutputAttribute()` read the program through a new private `programList()`. A missing, `"null"` or invalid program is an empty list, so no error. Every announcement with a program gives the same output as before (the same `json_decode`). Fixes known issue #8 (§6.2): announcement 239 (`program = "null"` in the database, left as it is) returned **500** on its public page and now returns 200 without program icons.
+
+**Form** (`resources/views/vendor/announcements/admin/_form.blade.php`, `Http/Requests/FormRequest.php`, `resources/lang/{sr,sr-latn,en}.json`):
+- Layout: Published | Highlight, Program | Year, Publication date | Expiry date, each pair in two columns. Other fields unchanged, in the same order.
+- Program stays optional. A hidden `program` input is always sent, so unticking every box on edit stores `[]`. `FormRequest::validated()` JSON-encodes the program; create is unchanged (`AdminController::store` still stores `"null"` without a program).
+- Year required; no radio pre-selected on a new announcement. Expiry required, a valid date, not before the publication date, with no default (previously "now"). Messages in sr, sr-latn and en under the field and in the error summary. What the user entered is kept after an error, including the program boxes and the year.
+- The 4 dev announcements whose expiry is before their publication date are unchanged; they can only be saved once corrected.
+
+**Tests:** `Admin/AnnouncementsAdminFormTest` (11). The test fixture has a new page 4 (`module = announcements`, `/oglasi`) so the public announcement routes exist in tests; `PagesAndClassschedulesApiTest` expects roots `[1, 2, 4]`.
+
+**Checks:** suite **129 tests, 1093 assertions, OK** (as `www-data`). Golden master `announcements-1119` vs `annform-1119`: **426 same, 3 DIFF**. All 3 come from one save of announcement 165 in the dev admin at 11:36 UTC (with a photo), made before this change: its `lastmod` in `/sitemap.xml`, its row in the admin announcements API (photo instead of empty), and one new `/api/history` row. No public page differs.
+
+**Deploy:** the O6 steps (`view:clear`, `cache:clear`, `config:clear`).

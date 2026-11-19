@@ -61,6 +61,8 @@ class BaselineSeeder extends Seeder
         // Like production: the class schedule page is not published in English.
         $this->page(3, $now, ['module' => 'classschedules'], ['sr' => 'Распоред', 'sr-latn' => 'Raspored', 'en' => 'Classschedule'],
             ['sr' => 'raspored', 'sr-latn' => 'raspored', 'en' => 'classschedule'], ['sr' => '1', 'sr-latn' => '1', 'en' => '0']);
+        $this->page(4, $now, ['module' => 'announcements'], ['sr' => 'Обавјештења', 'sr-latn' => 'Obavještenja', 'en' => 'Announcements'],
+            ['sr' => 'oglasi', 'sr-latn' => 'oglasi', 'en' => 'announcements']);
 
         DB::table('categories')->insert([
             'id' => 1,

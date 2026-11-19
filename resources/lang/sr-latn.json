@@ -625,5 +625,11 @@
     "history-module-Classschedule": "Raspored časova",
     "history-module-Translation": "Prevod",
     "history-module-Block": "Blok sadržaja",
-    "history-module-Role": "Uloga"
+    "history-module-Role": "Uloga",
+    "Publication date": "Datum objave",
+    "Expiry date": "Datum isticanja",
+    "Select a year.": "Izaberite godinu.",
+    "Enter the expiry date.": "Unesite datum isticanja.",
+    "Enter a valid expiry date.": "Unesite ispravan datum isticanja.",
+    "The expiry date cannot be before the publication date.": "Datum isticanja ne može biti prije datuma objave."
 }

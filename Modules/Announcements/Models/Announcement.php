@@ -112,7 +112,7 @@ class Announcement extends Base
     public function getFormattedProgramAttribute(): string
     {
         $formattedProgram = '';
-        $programs = json_decode($this->program, true);
+        $programs = $this->programList();
         $lastKey = array_key_last($programs);
         foreach ($programs as $key => $program) {
             if ($program == 0) {
@@ -133,7 +133,17 @@ class Announcement extends Base
 
     public function getFormattedProgramOutputAttribute():array
     {
-        return  json_decode($this->program, true);
+        return $this->programList();
+    }
+
+    /**
+     * The stored programs; a missing, "null" or invalid program is an empty list.
+     */
+    private function programList(): array
+    {
+        $programs = json_decode((string) $this->program, true);
+
+        return is_array($programs) ? $programs : [];
     }
 
     public function scopeIsExpiry(Builder $query): Builder

@@ -619,5 +619,11 @@
     "history-module-Classschedule": "Class schedule",
     "history-module-Translation": "Translation",
     "history-module-Block": "Content block",
-    "history-module-Role": "Role"
+    "history-module-Role": "Role",
+    "Publication date": "Publication date",
+    "Expiry date": "Expiry date",
+    "Select a year.": "Select a year.",
+    "Enter the expiry date.": "Enter the expiry date.",
+    "Enter a valid expiry date.": "Enter a valid expiry date.",
+    "The expiry date cannot be before the publication date.": "The expiry date cannot be before the publication date."
 }
