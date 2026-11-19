@@ -913,3 +913,18 @@ Visible admin changes, approved by the owner. The public site is unchanged.
 **Checks:** suite **129 tests, 1093 assertions, OK** (as `www-data`). Golden master `announcements-1119` vs `annform-1119`: **426 same, 3 DIFF**. All 3 come from one save of announcement 165 in the dev admin at 11:36 UTC (with a photo), made before this change: its `lastmod` in `/sitemap.xml`, its row in the admin announcements API (photo instead of empty), and one new `/api/history` row. No public page differs.
 
 **Deploy:** the O6 steps (`view:clear`, `cache:clear`, `config:clear`).
+
+## 22. Departments admin: "Study programme" column and form label (2026-11-19, branch `fixes/testing-feedback`, commit `cf4508f`)
+
+A department is linked to a category by `typicms_departments.category_id` (nullable; `Department::category()`, `belongsTo` the core Categories module, `typicms_categories`). The form offers only categories with `connection = 2`. Dev (read-only): 19 departments, all 19 with a category, none pointing to a missing one.
+
+**Changes:**
+- `Modules/Departments/Http/Controllers/ApiController.php`: the list can request the extra field `category_title`, the category's title in the list's language (`locale`, like the titles). It is selected as a subquery in the departments query: one query for the page, no model change. It can also be sorted (`category_title` in the allowed sorts). A request without the field (e.g. the golden-master URL) is unchanged.
+- `resources/views/vendor/departments/admin/index.blade.php`: new sortable column "Study programme" after the title.
+- `resources/views/vendor/departments/admin/_form.blade.php`: the category field's label `__('Categories')` → `__('Study programme')`. Field name, options, saved value and validation unchanged.
+- `resources/lang/{sr,sr-latn,en}.json`: one new key "Study programme" (Студијски програм / Studijski program / Study programme). "Category/Categories" stays everywhere else.
+- **No `admin.js` rebuild:** the column header is translated server-side (`label="{{ __('Study programme') }}"`), not with `$t()`, because the new key is not in the built bundle.
+
+**Checks:** `Admin/DepartmentsAdminTest` (6). Suite **135 tests, 1142 assertions, OK** (as `www-data`). Golden master `annform-1119` vs `departments-1119`: **429 / 429 identical**.
+
+**Deploy:** the O6 steps (`view:clear`, `cache:clear`, `config:clear`).
