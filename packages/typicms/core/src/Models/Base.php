@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use TypiCMS\Modules\Tags\Models\Tag;
 
 abstract class Base extends Model
@@ -85,8 +86,11 @@ abstract class Base extends Model
         return $query;
     }
 
-    public function scopeSelectFields($query, string $fields): Builder
+    public function scopeSelectFields($query, ?string $fields): Builder
     {
+        if (!$fields) {
+            throw ValidationException::withMessages(['fields' => __('validation.required', ['attribute' => 'fields'])]);
+        }
         $locale = request('locale', config('app.locale'));
         $fields = explode(',', $fields);
         foreach ($fields as $field) {

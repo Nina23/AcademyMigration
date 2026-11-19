@@ -41,6 +41,7 @@ class AdminController extends BaseAdminController
 
     public function edit(User $user): View
     {
+        $this->denyEditingSuperUser($user);
         $user->permissions = $user->permissions()->pluck('name')->all();
         $user->roles = $user->roles()->pluck('id')->all();
         $roles = Role::get();
@@ -51,27 +52,53 @@ class AdminController extends BaseAdminController
 
     public function store(FormRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $this->withoutSuperUserField($request->validated());
         $data['password'] = Hash::make($request->input('password'));
         $data['email_verified_at'] = Carbon::now();
         $user = User::create($data);
-        $user->roles()->sync($request->input('roles', []));
+        if (auth()->user()->isSuperUser()) {
+            $user->roles()->sync($request->input('roles', []));
+        }
 
         return $this->redirect($request, $user);
     }
 
     public function update(User $user, FormRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $this->denyEditingSuperUser($user);
+        $data = $this->withoutSuperUserField($request->validated());
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->input('password'));
         } else {
             unset($data['password']);
         }
         $user->update($data);
-        $user->roles()->sync($request->input('roles', []));
+        if (auth()->user()->isSuperUser()) {
+            $user->roles()->sync($request->input('roles', []));
+        }
         (new Role())->flushCache();
 
         return $this->redirect($request, $user);
+    }
+
+    /**
+     * Only a superuser may set the superuser flag (the form shows the checkbox
+     * to superusers only); anyone else's value is ignored.
+     */
+    private function withoutSuperUserField(array $data): array
+    {
+        if (!auth()->user()->isSuperUser()) {
+            unset($data['superuser']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * A superuser account can only be edited by a superuser.
+     */
+    private function denyEditingSuperUser(User $user): void
+    {
+        abort_if($user->isSuperUser() && !auth()->user()->isSuperUser(), 403);
     }
 }

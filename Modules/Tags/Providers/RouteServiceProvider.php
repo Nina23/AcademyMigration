@@ -44,7 +44,7 @@ class RouteServiceProvider extends ServiceProvider
          * API routes
          */
         Route::middleware('api')->prefix('api')->group(function (Router $router) {
-            $router->get('tags-list', [ApiController::class, 'tagsList']);
+            $router->get('tags-list', [ApiController::class, 'tagsList'])->middleware('auth:api');
             $router->middleware('auth:api')->group(function (Router $router) {
                 $router->get('tags', [ApiController::class, 'index'])->middleware('can:read tags');
                 $router->patch('tags/{tag}', [ApiController::class, 'updatePartial'])->middleware('can:update tags');

@@ -67,7 +67,7 @@ class RouteServiceProvider extends ServiceProvider
          */
         Route::middleware(['api', 'auth:api'])->prefix('api')->group(function (Router $router) {
             $router->get('users', [ApiController::class, 'index'])->middleware('can:read users');
-            $router->post('users/current/updatepreferences', [ApiController::class, 'updatePreferences'])->middleware('can:update users');
+            $router->post('users/current/updatepreferences', [ApiController::class, 'updatePreferences'])->middleware('can:update preferences');
             $router->delete('users/{user}', [ApiController::class, 'destroy'])->middleware('can:delete users');
         });
     }
