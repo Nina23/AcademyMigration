@@ -633,5 +633,6 @@
     "Select a year.": "Изаберите годину.",
     "Enter the expiry date.": "Унесите датум истицања.",
     "Enter a valid expiry date.": "Унесите исправан датум истицања.",
-    "The expiry date cannot be before the publication date.": "Датум истицања не може бити прије датума објаве."
+    "The expiry date cannot be before the publication date.": "Датум истицања не може бити прије датума објаве.",
+    "Study programme": "Студијски програм"
 }
