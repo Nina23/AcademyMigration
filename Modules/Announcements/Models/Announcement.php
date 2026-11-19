@@ -30,7 +30,8 @@ class Announcement extends Base
         'summary',
         'body',
         'professor',
-        'location', 'program', 'year', 'highlight', 'announcement_category_id', 'date', 'expiry'
+        'location', 'program', 'year', 'highlight', 'announcement_category_id', 'date', 'expiry',
+        'image_id',
     ];
 
     protected $casts = ['date' => 'datetime', 'expiry' => 'datetime'];
@@ -46,9 +47,21 @@ class Announcement extends Base
         'highlight'
     ];
 
+    /**
+     * Admin list thumbnail: the photo's URL, or '' (the empty cell of the other lists).
+     */
     public function getThumbAttribute(): string
     {
-        return $this->present()->image(null, 54);
+        return is_object($this->image) ? $this->present()->image() : '';
+    }
+
+    /**
+     * Admin list: the category title in the list's language (?locale=), '' without a category.
+     * The API loads the category with the list (ApiController::index).
+     */
+    public function getCategoryTitleAttribute(): string
+    {
+        return (string) $this->announcementCategory?->getTranslation('title', request('locale', config('app.locale')), false);
     }
 
     public function image(): BelongsTo
