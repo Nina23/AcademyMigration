@@ -20,9 +20,13 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
 
     public function __construct($request)
     {
+        // The list's language (its language buttons keep it in the session) and the columns written
+        // below. The Export button sends neither (resources/js/components/ItemList.vue, exportUrl).
+        $request->merge(['locale' => $request->input('locale', config('typicms.content_locale'))]);
+
         $this->collection = QueryBuilder::for(Announcement::class)
-            ->selectFields($request->input('fields.announcements'))
-            ->allowedSorts(['status_translated', 'title_translated'])
+            ->selectFields('created_at,updated_at,status,title,summary,body')
+            ->allowedSorts(['status_translated', 'title_translated', 'created_at'])
             ->allowedFilters([
                 AllowedFilter::custom('title', new FilterOr()),
             ])

@@ -20,8 +20,12 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
 
     public function __construct($request)
     {
+        // The list's language (its language buttons keep it in the session) and the columns written
+        // below. The Export button sends neither (resources/js/components/ItemList.vue, exportUrl).
+        $request->merge(['locale' => $request->input('locale', config('typicms.content_locale'))]);
+
         $this->collection = QueryBuilder::for(Newsletter::class)
-            ->selectFields($request->input('fields.newsletters'))
+            ->selectFields('created_at,name,email,type')
             ->allowedSorts(['status_translated', 'title_translated'])
             ->allowedFilters([
                 AllowedFilter::custom('title', new FilterOr()),
@@ -29,15 +33,14 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
             ->get();
     }
 
+    // The subscribers, as the list shows them (name, e-mail, type).
     public function map($model): array
     {
         return [
             Date::dateTimeToExcel($model->created_at),
-            Date::dateTimeToExcel($model->updated_at),
-            $model->status_translated,
-            $model->title_translated,
-            $model->summary_translated,
-            $model->body_translated,
+            $model->name,
+            $model->email,
+            $model->type,
         ];
     }
 
@@ -45,11 +48,9 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
     {
         return [
             'Created at',
-            'Updated at',
-            'Published',
-            'Title',
-            'Summary',
-            'Body',
+            'Name',
+            'Email',
+            'Type',
         ];
     }
 
@@ -57,7 +58,6 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
     {
         return [
             'A' => NumberFormat::FORMAT_DATE_DATETIME,
-            'B' => NumberFormat::FORMAT_DATE_DATETIME,
         ];
     }
 

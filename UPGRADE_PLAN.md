@@ -950,3 +950,21 @@ Analysis: `BIOGRAPHY_LINKS_REVIEW.md` (not committed). Both problems existed in 
 **Checks:** suite **144 tests, 1229 assertions, OK, 1 skipped** (as `www-data`). Golden master `departments-1119` vs `biolinks-1119`: **403 same, 26 DIFF**, exactly the expected ones: the 12 biography list pages (list `href`s and JSON-LD `url`s, relative → absolute, same targets), the 13 biography detail pages that open (switcher links and JSON-LD `@id`) and `/sitemap.xml` (biography `<loc>`s; still 4,345 entries, O24). Every changed line is a link. On dev all 297 distinct biography URLs of the sitemap answer 200 (before: all 404). The English detail page that is 404 (no English version) is the same in both.
 
 **Deploy:** the O6 steps (`view:clear`, `cache:clear`, `config:clear`); browsers reload `admin.js` on a hard refresh.
+
+## 24. Admin Export button fixed, server only (2026-11-30, branch `fixes/testing-feedback`)
+
+Analysis: `EXPORT_REVIEW.md` (not committed). The Export button (10 lists) never worked in production for the nine module lists: `ItemList.vue` `exportUrl` does not send the list's `fields`, and the Export classes (TypiCMS's scaffold template, never adapted) passed that missing value to `selectFields()` → `TypeError` → 500 at `13df0e2`; since R7 a redirect back with "Поље fields је обавезно.". Even with `fields`, they wrote columns the lists don't select (`created_at`, `updated_at`, summary, body) and some tables don't have. Users worked and is unchanged.
+
+**Change** (the nine `Modules/<Module>/Exports/Export.php`, no Vue change, no `admin.js` build):
+- Each export selects its own columns (`selectFields('<fixed list>')`), independent of the request, and writes only columns its table has: Announcements, Categories, Class schedules: Created at, Updated at, Published, Title, Summary, Body; News: the same plus Date; Banners, Biographies, Galleries: without Body; Departments: Created at, Updated at, Published, Title, Study programme (the §22 subquery); Newsletters: Created at, Name, Email, Type (the subscriber list).
+- The list's language: `locale` = `config('typicms.content_locale')`, which the list's language buttons keep in the session (`/admin/_locale/{locale}`), when the request has none.
+- The sorts of the lists: Announcements `created_at` (§21), Departments `category_title` (§22), as in each `ApiController`. Search (`filter[title]`) as before.
+- `packages/typicms/core/PATCHES.md` (R7 row): corrected; it said the exports always send `fields`.
+
+Users notice: the Export button downloads `<date> <app name> <module>.xlsx` with the list's rows (search and sort applied, in the list's language) instead of returning with an error. Who may export is unchanged (`can:read <module>`). Known, unchanged: the Newsletters list's search uses `title`, which that table doesn't have, so searching there fails in the list and in the export.
+
+**Tests:** `Admin/ExportTest` (5): every Export button's exact request → 200 `.xlsx` with the expected headings; rows in the list's language with search and sort (News); the Announcements `created_at` and Departments `category_title` sorts both ways; the Newsletters subscribers; 403 without `read <module>`. All 5 fail on the old Export classes. On dev (read-only, in process): all 13 checked requests 200, row counts equal to the tables (e.g. 478 announcements, 1,004 news).
+
+**Checks:** suite **149 tests, 1292 assertions, OK, 1 skipped** (O24) (as `www-data`). Golden master, same-day baseline: `before-export-1130` (Export classes at HEAD `24ac145`) vs `after-export-1130`: **429 / 429 identical** (exports are not in `urls.txt`). Against `biolinks-1119`, 4 announcement list pages (`/oglasnaploca/oglasi`, `?page=2`, sr and sr-latn) differ by a **date effect**: announcement 364 expires on 2026-11-30 and left the public list (counter 3 → 2), as in §17.
+
+**Deploy:** the O6 steps (`view:clear`, `cache:clear`, `config:clear`).
