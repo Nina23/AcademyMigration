@@ -98,11 +98,75 @@ class BiographyLinksTest extends TestCase
 
     public function test_sitemap_lists_each_biography_once_per_language()
     {
-        $this->markTestSkipped(
-            'Open (owner decision): packages/typicms/sitemap PublicController adds every published item once per page '
-            .'linked to its module (biographies: 4 pages on production) and per language, and selects the items by '
-            .'the request language. Not caused by Biography::uri().'
-        );
+        $this->createBiography($this->fineArts, ['sr' => 'zz-bio-cr', 'sr-latn' => 'zz-bio', 'en' => 'zz-bio-en']);
+        $this->createBiography($this->alumni, ['sr' => 'zz-alum-cr', 'sr-latn' => 'zz-alum']);
+
+        // Two pages are linked to the module (6 and 7): before O24, every biography came once per page.
+        $counts = array_count_values(array_filter($this->biographyLocs(), fn ($loc) => str_contains($loc, 'zz-')));
+
+        $this->assertSame([
+            url('nastavno-osob-e/likovni-program/zz-bio-cr') => 1,
+            url('alumni/zz-alum-cr') => 1,
+            url('sr-latn/nastavno-osoblje/likovni-program/zz-bio') => 1,
+            url('sr-latn/alumni/zz-alum') => 1,
+            url('en/teachers/fine-arts-program/zz-bio-en') => 1,
+        ], $counts);
+    }
+
+    public function test_sitemap_has_no_duplicate_entries()
+    {
+        $this->createBiography($this->fineArts, ['sr' => 'zz-bio-cr', 'sr-latn' => 'zz-bio', 'en' => 'zz-bio-en']);
+        $this->createBiography($this->alumni, ['sr' => 'zz-alum-cr', 'sr-latn' => 'zz-alum']);
+        $this->createNews();
+
+        $locs = $this->locs($this->page('/sitemap.xml')->assertOk()->getContent());
+
+        $this->assertNotEmpty($locs);
+        $this->assertSame([], array_keys(array_filter(array_count_values($locs), fn ($n) => $n > 1)));
+    }
+
+    public function test_sitemap_has_no_entry_for_a_missing_language_version()
+    {
+        // No English version: neither the biography nor a list page in its place.
+        $this->createBiography($this->alumni, ['sr' => 'zz-alum-cr', 'sr-latn' => 'zz-alum']);
+        // Published in English, but without an English title and slug: the core uri() would give the news page.
+        $this->createNews([
+            'title' => ['sr' => 'Зз вијест', 'sr-latn' => 'Zz vijest'],
+            'slug' => ['sr' => 'zz-vijest-cr', 'sr-latn' => 'zz-vijest'],
+            'status' => ['sr' => '1', 'sr-latn' => '1', 'en' => '1'],
+        ]);
+
+        $locs = $this->locs($this->page('/sitemap.xml')->assertOk()->getContent());
+
+        $this->assertContains(url('sr-latn/alumni/zz-alum'), $locs);
+        $this->assertSame([], array_values(array_filter($locs, fn ($loc) => str_starts_with($loc, url('en/alumni').'/'))));
+        $this->assertSame(1, array_count_values($locs)[url('en/alumni')]);             // the list page itself, once
+        $this->assertContains(url('sr-latn/novosti/zz-vijest'), $locs);
+        $this->assertSame(1, array_count_values($locs)[url('en/news')]);               // not repeated for the news item
+    }
+
+    public function test_sitemap_is_the_same_in_every_request_language()
+    {
+        $this->createBiography($this->fineArts, ['sr' => 'zz-bio-cr', 'sr-latn' => 'zz-bio', 'en' => 'zz-bio-en']);
+        $this->createBiography($this->alumni, ['sr' => 'zz-alum-cr', 'sr-latn' => 'zz-alum']);
+        $this->createNews();
+
+        $expected = $this->page('/sitemap.xml')->assertOk()->getContent();
+
+        foreach (['sr', 'sr-latn', 'en'] as $locale) {
+            app()->setLocale($locale);   // the language of the previous request (the app keeps it)
+            $content = $this->withSession(['locale' => $locale])->withHeader('Accept-Language', $locale)
+                ->get('/sitemap.xml')->assertOk()->getContent();
+
+            $this->assertSame($expected, $content, "request language $locale");
+        }
+    }
+
+    private function locs(string $xml): array
+    {
+        preg_match_all('#<loc>([^<]+)</loc>#', $xml, $matches);
+
+        return array_map('html_entity_decode', $matches[1]);
     }
 
     /**
