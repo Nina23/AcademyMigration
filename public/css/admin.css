@@ -11586,7 +11586,7 @@ a.text-dark:hover, a.text-dark:focus {
   overflow-x: hidden;
   overflow-y: auto;
   z-index: 1000;
-  width: 260px;
+  width: 300px;
   padding-bottom: 1rem;
 }
 
@@ -11692,13 +11692,13 @@ a.text-dark:hover, a.text-dark:focus {
     transition: all 0.25s ease-out;
   }
   .sidebar {
-    transform: translateX(-260px);
+    transform: translateX(-300px);
   }
   .active .sidebar {
     transform: translateX(0);
   }
   .active .main {
-    transform: translateX(260px);
+    transform: translateX(300px);
   }
 }
 
@@ -12318,7 +12318,7 @@ body {
 @media (min-width: 768px) {
   .main {
     min-height: 0;
-    margin-left: 260px;
+    margin-left: 300px;
   }
 }
 

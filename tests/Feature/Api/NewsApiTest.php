@@ -7,7 +7,7 @@ use TypiCMS\Modules\News\Models\News;
 
 /**
  * News API = the generated-module API pattern used by most local modules
- * (Advertismentboards, Announcements, Banners, Biographies, Categories,
+ * (Announcements, Banners, Biographies, Categories,
  * Departments, Galleries, Newsletters, ...): token guard, can:* permissions,
  * spatie/laravel-query-builder list with translated columns, PATCH status, DELETE.
  */

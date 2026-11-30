@@ -61,6 +61,18 @@ class BaselineSeeder extends Seeder
         // Like production: the class schedule page is not published in English.
         $this->page(3, $now, ['module' => 'classschedules'], ['sr' => 'Распоред', 'sr-latn' => 'Raspored', 'en' => 'Classschedule'],
             ['sr' => 'raspored', 'sr-latn' => 'raspored', 'en' => 'classschedule'], ['sr' => '1', 'sr-latn' => '1', 'en' => '0']);
+        $this->page(4, $now, ['module' => 'announcements'], ['sr' => 'Обавјештења', 'sr-latn' => 'Obavještenja', 'en' => 'Announcements'],
+            ['sr' => 'oglasi', 'sr-latn' => 'oglasi', 'en' => 'announcements']);
+        // Biographies, like production: several pages linked to the module, each with the slug of a
+        // category; one under a parent page that is not published in English.
+        $this->page(5, $now, [], ['sr' => 'Наставно особље', 'sr-latn' => 'Nastavno osoblje', 'en' => 'Teachers'],
+            ['sr' => 'nastavno-osob-e', 'sr-latn' => 'nastavno-osoblje', 'en' => 'teachers'], ['sr' => '1', 'sr-latn' => '1', 'en' => '0']);
+        $this->page(6, $now, ['module' => 'biographies', 'parent_id' => 5,
+            'uri' => json_encode(['sr' => 'nastavno-osob-e/likovni-program', 'sr-latn' => 'nastavno-osoblje/likovni-program', 'en' => 'teachers/fine-arts-program'])],
+            ['sr' => 'Ликовни програм', 'sr-latn' => 'Likovni program', 'en' => 'Fine arts program'],
+            ['sr' => 'likovni-program', 'sr-latn' => 'likovni-program', 'en' => 'fine-arts-program']);
+        $this->page(7, $now, ['module' => 'biographies'], ['sr' => 'Алумни', 'sr-latn' => 'Alumni', 'en' => 'Alumni'],
+            ['sr' => 'alumni', 'sr-latn' => 'alumni', 'en' => 'alumni']);
 
         DB::table('categories')->insert([
             'id' => 1,

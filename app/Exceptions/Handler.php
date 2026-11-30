@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
@@ -76,13 +77,24 @@ class Handler extends ExceptionHandler
 
         $status = $e->getStatusCode();
         if (request()->segment(1) === 'admin' && view()->exists("errors::admin.{$status}")) {
-            return response()->view("errors::admin.{$status}", ['exception' => $e], $status, $e->getHeaders());
+            return response()->view("errors::admin.{$status}", $this->errorViewData($e), $status, $e->getHeaders());
         }
         if (view()->exists("errors::{$status}")) {
-            return response()->view("errors::{$status}", ['exception' => $e], $status, $e->getHeaders());
+            return response()->view("errors::{$status}", $this->errorViewData($e), $status, $e->getHeaders());
         }
 
         return $this->convertExceptionToResponse($e);
+    }
+
+    /**
+     * Data for the error views. A request outside the "web" middleware group (e.g. the Croppa
+     * thumbnail route) has no shared $errors, which the public layout's flash messages read;
+     * Laravel's own renderHttpException() passes an empty ViewErrorBag for the same reason.
+     * Errors already shared by ShareErrorsFromSession are kept.
+     */
+    protected function errorViewData(HttpExceptionInterface $e): array
+    {
+        return ['errors' => view()->shared('errors', new ViewErrorBag()), 'exception' => $e];
     }
 
     /**

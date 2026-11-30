@@ -16,7 +16,9 @@ class ApiController extends BaseApiController
     {
         $data = QueryBuilder::for(Announcement::class)
             ->selectFields($request->input('fields.announcements'))
-            ->allowedSorts(['status_translated', 'title_translated'])
+            // The category column (append=category_title): all categories in one query.
+            ->when(in_array('category_title', explode(',', (string) $request->input('append')), true), fn ($query) => $query->with('announcementCategory'))
+            ->allowedSorts(['status_translated', 'title_translated', 'created_at'])
             ->allowedFilters([
                 AllowedFilter::custom('title', new FilterOr()),
             ])

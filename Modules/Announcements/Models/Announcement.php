@@ -30,7 +30,8 @@ class Announcement extends Base
         'summary',
         'body',
         'professor',
-        'location', 'program', 'year', 'highlight', 'announcement_category_id', 'date', 'expiry'
+        'location', 'program', 'year', 'highlight', 'announcement_category_id', 'date', 'expiry',
+        'image_id',
     ];
 
     protected $casts = ['date' => 'datetime', 'expiry' => 'datetime'];
@@ -46,9 +47,21 @@ class Announcement extends Base
         'highlight'
     ];
 
+    /**
+     * Admin list thumbnail: the photo's URL, or '' (the empty cell of the other lists).
+     */
     public function getThumbAttribute(): string
     {
-        return $this->present()->image(null, 54);
+        return is_object($this->image) ? $this->present()->image() : '';
+    }
+
+    /**
+     * Admin list: the category title in the list's language (?locale=), '' without a category.
+     * The API loads the category with the list (ApiController::index).
+     */
+    public function getCategoryTitleAttribute(): string
+    {
+        return (string) $this->announcementCategory?->getTranslation('title', request('locale', config('app.locale')), false);
     }
 
     public function image(): BelongsTo
@@ -99,7 +112,7 @@ class Announcement extends Base
     public function getFormattedProgramAttribute(): string
     {
         $formattedProgram = '';
-        $programs = json_decode($this->program, true);
+        $programs = $this->programList();
         $lastKey = array_key_last($programs);
         foreach ($programs as $key => $program) {
             if ($program == 0) {
@@ -120,7 +133,17 @@ class Announcement extends Base
 
     public function getFormattedProgramOutputAttribute():array
     {
-        return  json_decode($this->program, true);
+        return $this->programList();
+    }
+
+    /**
+     * The stored programs; a missing, "null" or invalid program is an empty list.
+     */
+    private function programList(): array
+    {
+        $programs = json_decode((string) $this->program, true);
+
+        return is_array($programs) ? $programs : [];
     }
 
     public function scopeIsExpiry(Builder $query): Builder

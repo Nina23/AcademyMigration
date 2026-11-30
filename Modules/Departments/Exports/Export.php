@@ -2,6 +2,7 @@
 
 namespace TypiCMS\Modules\Departments\Exports;
 
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -20,9 +21,19 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
 
     public function __construct($request)
     {
+        // The list's language (its language buttons keep it in the session) and the columns written
+        // below. The Export button sends neither (resources/js/components/ItemList.vue, exportUrl).
+        $request->merge(['locale' => $request->input('locale', config('typicms.content_locale'))]);
+
+        // The study programme (the category) as in the list (ApiController::index).
         $this->collection = QueryBuilder::for(Department::class)
-            ->selectFields($request->input('fields.departments'))
-            ->allowedSorts(['status_translated', 'title_translated'])
+            ->selectFields('created_at,updated_at,status,title')
+            ->addSelect([
+                'category_title' => DB::table('categories')
+                    ->selectRaw('JSON_UNQUOTE(JSON_EXTRACT(`title`, ?))', ['$."'.$request->input('locale').'"'])
+                    ->whereColumn('categories.id', 'departments.category_id'),
+            ])
+            ->allowedSorts(['status_translated', 'title_translated', 'category_title'])
             ->allowedFilters([
                 AllowedFilter::custom('title', new FilterOr()),
             ])
@@ -36,8 +47,7 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
             Date::dateTimeToExcel($model->updated_at),
             $model->status_translated,
             $model->title_translated,
-            $model->summary_translated,
-            $model->body_translated,
+            $model->category_title,
         ];
     }
 
@@ -48,8 +58,7 @@ class Export implements WithColumnFormatting, ShouldAutoSize, FromCollection, Wi
             'Updated at',
             'Published',
             'Title',
-            'Summary',
-            'Body',
+            'Study programme',
         ];
     }
 

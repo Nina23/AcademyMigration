@@ -12,9 +12,9 @@ return [
     |
     */
 
-    'reset' => 'Your password has been reset!',
-    'sent' => 'We have emailed your password reset link!',
-    'throttled' => 'Please wait before retrying.',
-    'token' => 'This password reset token is invalid.',
-    'user' => "We can't find a user with that email address.",
+    'reset' => 'Ваша лозинка је промијењена.',
+    'sent' => 'Послали смо вам е-поруку с линком за промјену лозинке.',
+    'throttled' => 'Сачекајте прије него што покушате поново.',
+    'token' => 'Линк за промјену лозинке није исправан или је истекао.',
+    'user' => 'Не постоји корисник с том адресом е-поште.',
 ];

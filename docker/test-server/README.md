@@ -51,7 +51,7 @@ internet ──► SERVER_IP:8080 ──► proxy (Caddy: Basic Auth, noindex) �
 Who: you, on the machine with Docker and the repository (nothing here connects to the server).
 
 ```bash
-git fetch origin && git checkout deploy/test-server && git status   # "nothing to commit": must be clean
+git fetch origin && git checkout development && git status          # "nothing to commit": must be clean
 SHA=$(git rev-parse --short HEAD)                                   # the version name, e.g. de3af64
 mkdir -p /tmp/akademija-test-$SHA
 git -c core.autocrlf=false -c core.eol=lf archive --format=tar HEAD \
@@ -427,7 +427,7 @@ Nothing changes in `fpl-live` until then. When the subdomain exists (DNS record 
 
 ## Deploy checklist
 
-- [ ] Section 2 on your computer: clean `deploy/test-server`, image built from the LF `git archive`
+- [ ] Section 2 on your computer: clean `development`, image built from the LF `git archive`
       (`-c core.autocrlf=false -c core.eol=lf`), `.sha256` made, files package check prints `0` (no CRLF)
 - [ ] Section 3a: `docker ps` saved to `/root/docker-ps-before.txt`, port 8080 free, enough memory
 - [ ] Section 3b: `sha256sum -c` OK, image loaded, "no CRLF: OK", `.env.test-server` filled (no `<...>`

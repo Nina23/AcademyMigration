@@ -37,7 +37,8 @@ class RouteServiceProvider extends ServiceProvider
          */
         Route::middleware(['api', 'auth:api'])->prefix('api')->group(function (Router $router) {
             $router->get('pages', [ApiController::class, 'index'])->middleware('can:read pages');
-            $router->get('pages/links-for-editor', [ApiController::class, 'linksForEditor'])->middleware('can:read pages');
+            // Any logged-in admin user: CKEditor loads it on every form (page titles and public URLs only).
+            $router->get('pages/links-for-editor', [ApiController::class, 'linksForEditor']);
             $router->patch('pages/{page}', [ApiController::class, 'updatePartial'])->middleware('can:update pages');
             $router->post('pages/sort', [ApiController::class, 'sort'])->middleware('can:update pages');
             $router->delete('pages/{page}', [ApiController::class, 'destroy'])->middleware('can:delete pages');

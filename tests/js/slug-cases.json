@@ -1,0 +1,19 @@
+{
+    "_comment": "same_as_server: the admin generator (tests/js/slug.test.js) and the server's Str::slug (tests/Unit/SlugCasesTest.php) both give these. admin_only: the generator's result where the server differs (Latin đ: server d).",
+    "same_as_server": {
+        "ђ": "dj", "ј": "j", "љ": "lj", "њ": "nj", "ћ": "c", "џ": "dz", "ч": "c", "ш": "s", "ж": "z",
+        "Ђ": "dj", "Ј": "j", "Љ": "lj", "Њ": "nj", "Ћ": "c", "Џ": "dz", "Ч": "c", "Ш": "s", "Ж": "z",
+        "ć": "c", "č": "c", "š": "s", "ž": "z", "Ć": "c", "Č": "c", "Š": "s", "Ž": "z",
+        "мр Данко Бркић": "mr-danko-brkic",
+        "Наставно особље": "nastavno-osoblje",
+        "Борјана Мрђа": "borjana-mrdja",
+        "Ђорђе Џаја, Љиљана Њего": "djordje-dzaja-ljiljana-njego",
+        "Научни скуп „Владо С. Милошевић – традиција као инспирација“": "naucni-skup-vlado-s-milosevic-tradicija-kao-inspiracija",
+        "Naučni skup „Vlado S. Milošević – tradicija kao inspiracija“": "naucni-skup-vlado-s-milosevic-tradicija-kao-inspiracija",
+        "DŽ Dž dž ЏЏ": "dz-dz-dz-dzdz"
+    },
+    "admin_only": {
+        "đ": "dj", "Đ": "dj",
+        "Borjana Mrđa": "borjana-mrdja"
+    }
+}

@@ -51,6 +51,11 @@ class ModulePresenter extends Presenter
 
     }
 
+    /**
+     * On purpose (Akademija production fix, files on S3): the image is shown directly from storage
+     * (Storage::url), not through a Croppa thumbnail, so $width, $height and $options are ignored.
+     * See UPGRADE_PLAN "Hand-made changes that a build must not lose".
+     */
     public function image($width = null, $height = null, array $options = [])
     {
         $path = $this->getImagePathOrDefault();

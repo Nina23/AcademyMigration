@@ -12,6 +12,6 @@ return [
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    'failed' => 'Подаци за пријаву нису исправни.',
+    'throttle' => 'Превише покушаја пријаве. Покушајте поново за :seconds секунди.',
 ];

@@ -64,6 +64,15 @@ RUN for f in artisan public/index.php public/.htaccess config/app.php routes/web
       fi; \
     done
 
+# The production CKEditor fix (UPGRADE_PLAN "Hand-made changes that a build must not lose"): stop if it is gone.
+RUN grep -qF 'config.allowedContent = true;' public/components/ckeditor4/config.js \
+    || { echo "public/components/ckeditor4/config.js lost the CKEditor fix (config.allowedContent = true)"; exit 1; }
+# CKEditor's own UI is always English: there is no lang/sr.js, and with <html lang="sr"> no editor would start.
+RUN for f in config-full.js config-light.js; do \
+      grep -qF "language: 'en'," "public/components/ckeditor4/$f" \
+        || { echo "public/components/ckeditor4/$f lost the CKEditor language fix (language: 'en')"; exit 1; }; \
+    done
+
 # Runtime directories (storage is a named volume; Docker copies this layout into it when the volume
 # is created). They must exist before artisan runs (the view compiler needs its cache path).
 RUN mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions \
