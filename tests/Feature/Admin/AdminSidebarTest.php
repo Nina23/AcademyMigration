@@ -73,6 +73,35 @@ class AdminSidebarTest extends TestCase
         ], $this->sidebar());
     }
 
+    // The Dashboard label (sidebar item and browser tab), one admin language per test: fully
+    // Cyrillic in sr. (One page per test: the sidebar is built once per application.)
+    public function test_dashboard_label_in_serbian_cyrillic()
+    {
+        $this->assertDashboardLabel('sr', 'Администрација - АУ УНИБЛ');
+    }
+
+    public function test_dashboard_label_in_serbian_latin()
+    {
+        $this->assertDashboardLabel('sr-latn', 'Administracija - AU UNIBL');
+    }
+
+    public function test_dashboard_label_in_english()
+    {
+        $this->assertDashboardLabel('en', 'Dashboard - AU UNIBL');
+    }
+
+    private function assertDashboardLabel(string $locale, string $label): void
+    {
+        $this->actingAs($this->createSuperUser(['locale' => $locale]));
+        $html = $this->get('/admin/dashboard')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('~<li class="sidebar-item-dashboard[^"]*">\s*<a [^>]*>.*?<div>'.preg_quote($label, '~').'</div>~su', $html);
+        $this->assertStringContainsString('<title>[admin] '.$label.' – ', $html);
+        if ($locale === 'sr') {
+            $this->assertSame(0, preg_match('/[A-Za-z]/', $label));
+        }
+    }
+
     /**
      * Group id => item ids, in the order the dashboard page renders them.
      */
