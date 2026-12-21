@@ -26,7 +26,7 @@
 # Generated/public storage
 /public/storage
 /public/hot
-/public/mix-manifest.json
+# public/mix-manifest.json is committed: tools/release/mix-manifest.php writes it (RELEASE_PLAN 1.1, O12)
 
 # PHPUnit
 .phpunit.result.cache

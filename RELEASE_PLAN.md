@@ -56,7 +56,7 @@
 
 ## 1. Code and repository changes needed for a Plesk deploy
 
-Each item gives the file, why it is needed, and whether a user notices anything. Items marked **(change)** need code or repository work, each in its own commit after the owner's "commit". None is done yet.
+Each item gives the file, why it is needed, and whether a user notices anything. Items marked **(change)** need code or repository work, each in its own commit after the owner's "commit". Each says whether it is done.
 
 ### 1.1 O12: `APP_ENV=production` with a committed, correct `public/mix-manifest.json` (change, decided: D-R1)
 - **Why.** With `APP_ENV=production` both layouts call `mix('…')`.
@@ -64,13 +64,14 @@ Each item gives the file, why it is needed, and whether a user notices anything.
   - Production's current manifest is stale (see the facts above) and is not copied.
 - **The change.**
   - **The manifest:** generated from the committed bundles, with no rebuild.
-    - **Rule:** the path plus `?id=` and the first 20 hex characters of the md5 of the file **as stored in git (LF)**. On Windows the working tree has CRLF, so its md5 differs.
-    - **Entries:** the ten paths of the current manifest. Today's values: `js/admin.js` `25704f828da8ae092425`, `css/admin.css` `8f745cd0de22ad90d325`, `js/public.js` `2440a8c8d700de8188a2`, `css/public.css` `317e3336bc57c1826547`, `components/ckeditor4/ckeditor.js` `7b90cc1f103390f12b1f`, plus `contents.css` and `lang/{en,es,fr,nl}.js`.
+    - **Rule:** the path plus `?id=` and the first 20 hex characters of the md5 of the file **as git stores it** (what a deploy checks out on Linux). On Windows the working tree may have CRLF where git has LF, so its md5 differs; and `css/admin.css` is stored **with** CRLF, so normalising the working tree is not the rule either.
+    - **Entries:** the ten paths of the current manifest. Today's values: `js/admin.js` `25704f828da8ae092425`, `css/admin.css` `8f745cd0de22ad90d325`, `js/public.js` `2440a8c8d700de8188a2`, `css/public.css` `317e3336bc57c1826547`, `components/ckeditor4/ckeditor.js` `7b90cc1f103390f12b1f`, plus `contents.css` `ea34863bd1770c4274d7` (the old manifest's `471be63a…` was a CRLF copy) and `lang/{en,es,fr,nl}.js`.
   - **Also:**
-    - a small generator script (`tools/release/`);
+    - the generator `tools/release/mix-manifest.php` (reads the files from the git index; runs on PHP 7.4 and 8.4);
     - the `.gitignore` change (`/public/mix-manifest.json` no longer ignored);
-    - a test that fails when a committed bundle no longer matches its manifest id (the test normalises CRLF → LF before the md5).
-  - **Later:** a later rebuild of `admin.js` must regenerate the manifest in the same commit (the test enforces it).
+    - `tests/Unit/MixManifestTest.php`: fails when a bundle no longer matches its manifest id (it accepts the file as it is, or with CRLF → LF for a Windows working tree), and checks that the four layout bundles are listed; `tests/Feature/Views/MixAssetsTest.php`: with `APP_ENV=production` the public page and the admin link the versioned files, otherwise without an id.
+  - **Later:** after a rebuild of a bundle, run the generator and commit both together (UPGRADE_PLAN, "Hand-made changes that a build must not lose"; the test enforces it). The Docker test-server image leaves the manifest out (it runs `staging`).
+  - **Done 2026-12-21** on `docs/release-plan` (change 1).
 - **Users notice.** The CSS / JS URLs get `?id=…`, so every browser loads the new files once. That is wanted:
   - The new `admin.js` / `admin.css` differ from production's, and the static files have no cache headers.
   - Without `?id=`, an editor's browser could keep the 2021 `admin.js` after the switch and the admin would misbehave until a hard refresh.
