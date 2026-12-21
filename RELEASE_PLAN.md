@@ -96,7 +96,8 @@ Nothing else reads the environment: no `isProduction()` / `isLocal()` / `environ
   - Laravel creates the view, cache and log directories by itself, but not the sessions directory.
   - `bootstrap/cache/` is fine: its `.gitignore` is committed.
 - **The change.** The standard Laravel placeholders: a `.gitignore` with `*` and `!.gitignore` in `storage/app/`, `storage/app/public/`, `storage/framework/`, `storage/framework/{cache,cache/data,sessions,testing,views}/` and `storage/logs/`. The root `.gitignore` rules are narrowed to the files, so the placeholders are tracked.
-  - Locally nothing changes: the directories exist already, their contents stay ignored, and the golden-master folder `storage/golden-master/` stays ignored.
+  - Locally nothing changes: the directories exist already, their contents stay ignored (`storage/framework/.gitignore` keeps only the four subfolders, so e.g. `laravel-excel/` stays ignored; `storage/app/.gitignore` keeps only `public/`), and `storage/golden-master/` and `storage/debugbar/` stay ignored.
+  - **Done 2026-12-21** on `docs/release-plan` (change 2). (The owner's local `.git/info/exclude` has `storage/app/`; the two `storage/app` placeholders were therefore added with `git add -f`. A fresh clone, e.g. on Plesk, has no such exclude.)
 - **Users notice:** nothing.
 
 ### 1.3 The production `.env` template (change: a new file `.env.production.example`, keys and placeholders only)

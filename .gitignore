@@ -15,10 +15,9 @@
 # Node dependencies
 /node_modules/
 
-# Laravel runtime
-/storage/framework/
-/storage/logs/
-/storage/app/
+# Laravel runtime: storage/app, storage/framework/* and storage/logs are kept by their own .gitignore
+# files (a Git deploy needs the folders, e.g. storage/framework/sessions: RELEASE_PLAN 1.2); their
+# contents stay ignored by those files
 /storage/*.key
 # Golden-master captures contain production data (tools/golden-master)
 /storage/golden-master/
