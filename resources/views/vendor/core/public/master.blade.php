@@ -294,7 +294,7 @@
 
 
 
-        <!-- <footer class="site-footer">
+        {{-- <footer class="site-footer">
             <div class="site-footer-container">
                 <nav class="site-footer-nav">
                     @menu('social')
@@ -308,7 +308,7 @@
             </div>
 
             
-        </footer> -->
+        </footer> --}}
         @show
 
     </div>
