@@ -172,8 +172,8 @@ Nothing else reads the environment: no `isProduction()` / `isLocal()` / `environ
 - **Users notice:** nothing (a test tool, not deployed to the document root).
 
 ### 1.10 `UPGRADE_PLAN.md` status corrections (documentation)
-- **Stale statuses:** O20 says "R1–R7 done (not committed)" and O24 says "done (not committed)". Both are in `development` (`d0f2836`, `adebf85`).
-- **O2(a)** is answered: `AWS_URL` is not set on production.
+- **Stale statuses:** O20 said "R1–R7 done (not committed)" and O24 "done (not committed)". Both are in `development` (`d0f2836`, `adebf85`); corrected (change 6).
+- **O2(a)** is answered: `AWS_URL` is not set on production; recorded in O2 (change 6).
 - **O7** has the Mailtrap fact and D-R4 (done 2026-12-21, in the same change as this plan).
 - The "OPEN BEFORE DEPLOYING" statuses are updated as §4 closes items.
 
