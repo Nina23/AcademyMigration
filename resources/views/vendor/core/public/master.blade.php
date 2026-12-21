@@ -275,7 +275,7 @@
 
 					<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 					<span>
-						{{__('copyrights')}}
+						{{ __('copyrights', ['year' => now()->format('Y')]) }}
 					</span>
 					</div>
 

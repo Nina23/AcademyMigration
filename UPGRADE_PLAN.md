@@ -986,3 +986,17 @@ Users notice: the Export button downloads `<date> <app name> <module>.xlsx` with
 **Checks (dev, read-only):** all 25,460 history rows serialized as `/api/history` does: 0 errors (without a link: the 2,062 Advertismentboard rows and 5,314 rows of deleted items); first and last page (255, 100 rows per page) of all 10 sorts: 200. (A full page-through of every sort was stopped by the computer's memory limit; a row's JSON does not depend on the sort or the page, so the per-row pass covers every page.) Suite **154 tests, 1342 assertions, OK** (as `www-data`). Golden master `dev-b0a06a2-1201` vs `history-1201` (same day): **429 / 429 identical**.
 
 **Deploy:** with §19 (O18): the removal must not reach production without this fix. Then the O6 steps (`view:clear`, `cache:clear`, `config:clear`). The test server needs a new image (README section 8).
+
+## 26. Public footer: the copyright year from the clock (2026-12-21, branch `fixes/footer-copyright-year`)
+
+**Change:** the translation `"copyrights"` had the year 2021 hard-coded. In `resources/lang/sr.json`, `sr-latn.json`, `en.json` and `nl.json` the 2021 is now the placeholder `:year` (the rest of each text unchanged), and the footer in `resources/views/vendor/core/public/master.blade.php` passes it: `{{ __('copyrights', ['year' => now()->format('Y')]) }}`. `now()` rather than `date('Y')`: the same year in the same timezone, but it follows Carbon's test clock, so the tests can freeze the date. From 1 January 2027 the footer says 2027 by itself.
+
+**Checked (read-only):** the key is not in the database translations (`typicms_translations`: 0 rows for `copyrights`), so the json value is used. No full-page or response cache: no response-cache package; the `cache.headers` middleware is defined but no route uses it; the public pages answer `Cache-Control: no-cache, private`; the Caddy proxy (test server) caches nothing; compiled Blade views run `now()` on every request.
+
+**Timezone:** `config/app.php` has `'timezone' => 'UTC'` (fixed, not read from `.env`). The year therefore changes at 00:00 UTC, which is **01:00 local time** in Banja Luka in winter (CET, UTC+1): between 00:00 and 01:00 on 1 January the footer still shows the old year. Not changed (owner's decision; `Europe/Sarajevo` would also shift every other `now()` and date in the app by one or two hours).
+
+**Tests:** `Views/FooterCopyrightTest` (2): with the date frozen at 2026-06-15 the footer shows 2026 in sr, sr-latn and en; at 2026-12-31 23:59:59 it still shows 2026, and at 2027-01-01 00:00:00 it shows 2027 in all three. Neither depends on the real date.
+
+**Checks:** suite **159 tests, 1380 assertions, OK** (as `www-data`). Golden master `dev-91cc467` (2026-12-01) vs `footer-1221`: 33 same (JSON, the sitemap, and the login and password-reset pages, which have no footer); 396 differ, each in exactly one line, the footer `© 2021` → `© 2026` (sr 164, sr-latn 151, en 81). Four of these (the announcement lists `/oglasnaploca/oglasi` and `?page=2`, sr and sr-latn) also lose announcement 87 "Дизајн ентеријера - припремна настава", which expired on 2026-12-10, after the baseline. That is data, not this change.
+
+**Deploy:** the O6 steps (`view:clear` is required: the compiled master view changes).
