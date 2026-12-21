@@ -103,6 +103,7 @@ Nothing else reads the environment: no `isProduction()` / `isLocal()` / `environ
 ### 1.3 The production `.env` template (change: a new file `.env.production.example`, keys and placeholders only)
 - **Why.** The `.env` is never in git (§2 step 6). A template stops a key from being forgotten.
 - **Changes.** One new file with keys, comments and placeholders, never a real value, plus a `.gitignore` exception (`!.env.production.example`, as for the other templates).
+  - **Done 2026-12-21** on `docs/release-plan` (change 3). The only literal values are the settings the owner gave or decided (`APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=daily`, `LOG_LEVEL=warning`, `CACHE_DRIVER=file`, `QUEUE_CONNECTION=sync`, `SESSION_DRIVER=file`, `FILESYSTEM_DRIVER=s3`); every other value is a placeholder, and the differences for `test.au.unibl.org` are comments.
 - **Users notice:** nothing.
 - **Note on key names.** The config still reads the **Laravel 8 key names** (`FILESYSTEM_DRIVER`, `CACHE_DRIVER`, `MAIL_MAILER`, `BROADCAST_DRIVER`). Do not rename them to the Laravel 11+ names (`FILESYSTEM_DISK`, `CACHE_STORE`), or they are ignored.
 
