@@ -6,6 +6,8 @@
 !.env.s3test.example
 # Test-server template (placeholders only); .env.test-server itself stays ignored
 !.env.test-server.example
+# Production template (placeholders only, RELEASE_PLAN 1.3); the real .env is created on the server
+!.env.production.example
 # Test environment: test-only APP_KEY and local Docker test DB credentials (no real secrets).
 !.env.testing
 
@@ -15,10 +17,9 @@
 # Node dependencies
 /node_modules/
 
-# Laravel runtime
-/storage/framework/
-/storage/logs/
-/storage/app/
+# Laravel runtime: storage/app, storage/framework/* and storage/logs are kept by their own .gitignore
+# files (a Git deploy needs the folders, e.g. storage/framework/sessions: RELEASE_PLAN 1.2); their
+# contents stay ignored by those files
 /storage/*.key
 # Golden-master captures contain production data (tools/golden-master)
 /storage/golden-master/
@@ -26,7 +27,7 @@
 # Generated/public storage
 /public/storage
 /public/hot
-/public/mix-manifest.json
+# public/mix-manifest.json is committed: tools/release/mix-manifest.php writes it (RELEASE_PLAN 1.1, O12)
 
 # PHPUnit
 .phpunit.result.cache
