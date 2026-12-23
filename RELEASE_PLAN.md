@@ -65,7 +65,7 @@ Each item gives the file, why it is needed, and whether a user notices anything.
 - **The change.**
   - **The manifest:** generated from the committed bundles, with no rebuild.
     - **Rule:** the path plus `?id=` and the first 20 hex characters of the md5 of the file **as git stores it** (what a deploy checks out on Linux). On Windows the working tree may have CRLF where git has LF, so its md5 differs; and `css/admin.css` is stored **with** CRLF, so normalising the working tree is not the rule either.
-    - **Entries:** the ten paths of the current manifest. Today's values: `js/admin.js` `25704f828da8ae092425`, `css/admin.css` `8f745cd0de22ad90d325`, `js/public.js` `2440a8c8d700de8188a2`, `css/public.css` `317e3336bc57c1826547`, `components/ckeditor4/ckeditor.js` `7b90cc1f103390f12b1f`, plus `contents.css` `ea34863bd1770c4274d7` (the old manifest's `471be63a…` was a CRLF copy) and `lang/{en,es,fr,nl}.js`.
+    - **Entries:** the ten paths of the current manifest. Today's values: `js/admin.js` `eb44dfaead0e7c5e28ec` (since UPGRADE_PLAN §28; before `25704f828da8ae092425`), `css/admin.css` `8f745cd0de22ad90d325`, `js/public.js` `2440a8c8d700de8188a2`, `css/public.css` `317e3336bc57c1826547`, `components/ckeditor4/ckeditor.js` `7b90cc1f103390f12b1f`, plus `contents.css` `ea34863bd1770c4274d7` (the old manifest's `471be63a…` was a CRLF copy) and `lang/{en,es,fr,nl}.js`.
   - **Also:**
     - the generator `tools/release/mix-manifest.php` (reads the files from the git index; runs on PHP 7.4 and 8.4);
     - the `.gitignore` change (`/public/mix-manifest.json` no longer ignored);

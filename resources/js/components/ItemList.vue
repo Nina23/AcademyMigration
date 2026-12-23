@@ -351,6 +351,7 @@ export default {
         onSearchStringChanged() {
             clearTimeout(this.fetchTimeout);
             this.fetchTimeout = setTimeout(() => {
+                this.data.current_page = 1;
                 this.fetchData();
             }, 200);
         },
