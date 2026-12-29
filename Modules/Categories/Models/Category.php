@@ -11,7 +11,6 @@ use TypiCMS\Modules\Files\Traits\HasFiles;
 use TypiCMS\Modules\History\Traits\Historable;
 use TypiCMS\Modules\Categories\Presenters\ModulePresenter;
 use Illuminate\Database\Eloquent\Builder;
-use TypiCMS\Modules\Advertismentboards\Models\Advertismentboard;
 use TypiCMS\Modules\News\Models\News;
 use TypiCMS\Modules\Departments\Models\Department;
 
@@ -49,11 +48,6 @@ class Category extends Base
     public function news()
     {
         return $this->hasMany(News::class);
-    }
-
-    public function advertismentboards()
-    {
-        return $this->hasMany(Advertismentboard::class);
     }
 
     public function scopeConnection(Builder $query, $connection=0): Builder

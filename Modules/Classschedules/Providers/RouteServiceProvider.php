@@ -44,7 +44,7 @@ class RouteServiceProvider extends ServiceProvider
             $router->get('class/schedules/item', [AdminController::class, 'getItems'])->name('show-class-schedule-item')->middleware('can:read classschedules');
             $router->post('class/schedules/item/{item}', [AdminController::class, 'deleteItem'])->name('delete-class-schedule-item')->middleware('can:delete classschedules');
             $router->get('class/schedules/item/{item}/confirm-delete', [AdminController::class, 'getModalDelete'])->name('delete-class-schedule-item-confirm')->middleware('can:delete classschedules');
-            $router->get('class/schedules/item/{item}/confirm-edit', [AdminController::class, 'getModalEdit'])->name('edit-class-schedule-item-confirm')->middleware('can:edit classschedules');
+            $router->get('class/schedules/item/{item}/confirm-edit', [AdminController::class, 'getModalEdit'])->name('edit-class-schedule-item-confirm')->middleware('can:update classschedules');
         
         });
 

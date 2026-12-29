@@ -50,7 +50,6 @@
         <div class="details-content mb-100">
 
             <div class="advertismentboard-body">
-                @include('advertismentboards::public._json-ld', ['advertismentboard' => $model])
                 @empty(!$model->body)
                 <div class="rich-content">{!! $model->present()->body !!}</div>
 

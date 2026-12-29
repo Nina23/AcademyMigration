@@ -12,5 +12,5 @@
 <div class="form-group">
     {!! TranslatableBootForm::hidden('status')->value(0) !!}
     {!! TranslatableBootForm::checkbox(__('Published'), 'status') !!}
-    {!! BootForm::select(__('Categories'), 'category_id', ['' => ''] + Categories::where('connection',2)->pluck('title', 'id')->all(), null, ['class' => 'form-control'])->addClass('custom-select') !!}
+    {!! BootForm::select(__('Study programme'), 'category_id', ['' => ''] + Categories::where('connection',2)->pluck('title', 'id')->all(), null, ['class' => 'form-control'])->addClass('custom-select') !!}
 </div>

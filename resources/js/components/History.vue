@@ -31,12 +31,12 @@
                             <span v-if="model.locale">({{ model.locale }})</span>
                         </td>
                         <td>
-                            {{ model.historable_type.substring(model.historable_type.lastIndexOf('\\') + 1) }}
+                            {{ historyLabel('module', model.historable_type.substring(model.historable_type.lastIndexOf('\\') + 1)) }}
                         </td>
                         <td class="action">
                             <small class="action-content">
                                 <span class="icon" :class="'icon-' + model.action"></span>
-                                {{ model.action }}
+                                {{ historyLabel('action', model.action) }}
                             </small>
                         </td>
                         <td>
@@ -165,6 +165,11 @@ export default {
         this.fetchData();
     },
     methods: {
+        historyLabel(kind, value) {
+            // history stores the action and the model class in English (database values)
+            const key = 'history-' + kind + '-' + value;
+            return this.$te(key) || this.$te(key, 'en') ? this.$t(key) : value;
+        },
         fetchData() {
             this.loading = true;
             axios

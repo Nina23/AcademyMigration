@@ -61,6 +61,7 @@
             chars = jQuery.extend(chars, methods.czech_map());
             chars = jQuery.extend(chars, methods.latvian_map());
             chars = jQuery.extend(chars, methods.polish_map());
+            chars = jQuery.extend(chars, methods.serbian_map());
             chars = jQuery.extend(chars, methods.symbols_map());
             chars = jQuery.extend(chars, methods.currency_map());
 
@@ -166,6 +167,16 @@
                 'ā':'a', 'č':'c', 'ē':'e', 'ģ':'g', 'ī':'i', 'ķ':'k', 'ļ':'l', 'ņ':'n',
                 'š':'s', 'ū':'u', 'ž':'z', 'Ā':'A', 'Č':'C', 'Ē':'E', 'Ģ':'G', 'Ī':'i',
                 'Ķ':'k', 'Ļ':'L', 'Ņ':'N', 'Š':'S', 'Ū':'u', 'Ž':'Z'
+            };
+        },
+
+        // Serbian, as the server's Str::slug(): after the Russian map, so ч ш ж give c s z.
+        serbian_map: function () {
+            return {
+                'ђ':'dj', 'ј':'j', 'љ':'lj', 'њ':'nj', 'ћ':'c', 'џ':'dz', 'ч':'c', 'ш':'s', 'ж':'z',
+                'Ђ':'Dj', 'Ј':'J', 'Љ':'Lj', 'Њ':'Nj', 'Ћ':'C', 'Џ':'Dz', 'Ч':'C', 'Ш':'S', 'Ж':'Z',
+                'ć':'c', 'č':'c', 'đ':'dj', 'š':'s', 'ž':'z',
+                'Ć':'C', 'Č':'C', 'Đ':'Dj', 'Š':'S', 'Ž':'Z'
             };
         },
 

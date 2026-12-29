@@ -58,6 +58,10 @@ CKEDITOR.on('dialogDefinition', function(event) {
     }
 });
 
+// Akademija production fix (kept on purpose, see UPGRADE_PLAN "Hand-made changes that a build must not lose"):
+// allowedContent = true turns off CKEditor's content filter, so images keep their style / width / height
+// attributes (and other HTML is saved as entered); $removeEmpty = false keeps empty elements (e.g. icon <i>, <span>).
+// webpack.mix.js does not copy this file, so a build does not overwrite it.
 CKEDITOR.editorConfig = function(config) {
     // Define changes to default configuration here.
 

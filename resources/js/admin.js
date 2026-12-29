@@ -44,8 +44,8 @@ import VueI18n from 'vue-i18n';
 import sr from '../lang/sr.json';
 import en from '../lang/en.json';
 import srlatn from '../lang/sr-latn.json';
-const messages = { sr, en, srlatn };
-const i18n = new VueI18n({ locale: window.TypiCMS.locale, messages });
+const messages = { sr, en, 'sr-latn': srlatn };
+const i18n = new VueI18n({ locale: window.TypiCMS.locale, fallbackLocale: 'en', messages });
 
 /**
  * Permissions mixin

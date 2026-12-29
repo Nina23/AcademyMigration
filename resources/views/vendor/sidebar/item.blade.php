@@ -15,12 +15,6 @@
         @if($item->hasItems())<i class="{{ $item->toggleIcon ?? 'fa fa-angle-left' }} pull-right"></i>@endif
     </a>
 
-    @if($item->hasAppend())
-        @foreach($item->appends as $append)
-            {!! $append->render() !!}
-        @endforeach
-    @endif
-
     @if($item->hasItems())
         <ul class="treeview-menu">
             @foreach($item->getItems() as $item)

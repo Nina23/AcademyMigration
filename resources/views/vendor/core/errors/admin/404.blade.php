@@ -1,8 +1,8 @@
 @extends('core::admin.master')
 
-@section('title', 'Error 403 – '.$websiteTitle)
+@section('title', 'Error 404 – '.$websiteTitle)
 
-@section('bodyClass', 'error-403')
+@section('bodyClass', 'error-404')
 
 @section('content')
 

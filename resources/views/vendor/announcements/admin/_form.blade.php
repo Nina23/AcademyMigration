@@ -16,57 +16,71 @@
 
 
 @include('core::form._title-and-slug')
-<div class="form-group">
-    {!! TranslatableBootForm::hidden('status')->value(0) !!}
-    {!! TranslatableBootForm::checkbox(__('Published'), 'status') !!}
-</div>
-
-<div class="widget product-size" data-aos="fade-up" data-aos-delay="100">
-    <label>{{__('Izaberi program')}}</label>
-
-    <div class="size-btns-group ul-li clearfix">
-
-        <ul class="clearfix">
-            <li> <input name="program[]" type="checkbox" class="form-check-input" value="0" {{ (($model->program && in_array('0',$model->program)) ? 'checked' : '')}}>{{__('fine-arts')}}
-            </li>
-            <li> <input name="program[]" type="checkbox" class="form-check-input" value="1" {{ (($model->program && in_array('1',$model->program)) ? 'checked' : '')}}>{{__('music-art')}}
-            </li>
-            <li>
-            <input name="program[]" type="checkbox" class="form-check-input" value="2" {{ (($model->program && in_array('2',$model->program)) ? 'checked' : '')}}>{{__('dramatic-arts')}}
-            </li>
-        </ul>
+<div class="row">
+    <div class="col-sm-6">
+        <div class="form-group">
+            {!! TranslatableBootForm::hidden('status')->value(0) !!}
+            {!! TranslatableBootForm::checkbox(__('Published'), 'status') !!}
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="form-group">
+            {!! TranslatableBootForm::hidden('highlight')->value(0) !!}
+            {!! TranslatableBootForm::checkbox(__('Highlight'), 'highlight') !!}
+        </div>
     </div>
 </div>
 
-<div class="widget product-size" data-aos="fade-up" data-aos-delay="100">
-    <label>{{__('Izaberi godinu')}}</label>
-
-    <div class="size-btns-group ul-li clearfix">
-
-        <ul class="clearfix">
-            {!!BootForm::radio( __('I godina'),'year', '1')!!}
-            {!!BootForm::radio( __('II godina'),'year', '2')!!}
-            {!!BootForm::radio(__('III godina'),'year',  '3')!!}
-            {!!BootForm::radio(__('IV godina'),'year',  '4')!!}
-            {!!BootForm::radio(__('Master studiji'),'year',  '5')!!}
-            {!!BootForm::radio(__('Doktorski studiji'),'year',  '6')!!}
-        </ul>
+@php
+    // After a failed save: what the user entered; otherwise the stored values.
+    $programs = (array) (session()->hasOldInput() ? old('program') : $model->program);
+    $year = session()->hasOldInput() ? old('year') : $model->year;
+@endphp
+<div class="row">
+    <div class="col-sm-6">
+        <div class="form-group">
+            <label>{{ __('Izaberi program') }}</label>
+            {{-- Always sent, so unticking every box clears the program. --}}
+            <input type="hidden" name="program" value="">
+            @foreach (['0' => 'fine-arts', '1' => 'music-art', '2' => 'dramatic-arts'] as $value => $label)
+                <div class="form-check">
+                    <input class="form-check-input @error('program') is-invalid @enderror" type="checkbox" name="program[]" id="program_{{ $value }}" value="{{ $value }}" @if (in_array($value, $programs)) checked @endif>
+                    <label class="form-check-label" for="program_{{ $value }}">{{ __($label) }}</label>
+                </div>
+            @endforeach
+            @error('program')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="form-group">
+            <label>{{ __('Izaberi godinu') }}</label>
+            {{-- No default: a new announcement has no year selected. --}}
+            @foreach (['1' => 'I godina', '2' => 'II godina', '3' => 'III godina', '4' => 'IV godina', '5' => 'Master studiji', '6' => 'Doktorski studiji'] as $value => $label)
+                <div class="form-check">
+                    <input class="form-check-input @error('year') is-invalid @enderror" type="radio" name="year" id="year_{{ $value }}" value="{{ $value }}" @if ((string) $year === (string) $value) checked @endif>
+                    <label class="form-check-label" for="year_{{ $value }}">{{ __($label) }}</label>
+                </div>
+            @endforeach
+            @error('year')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
     </div>
 </div>
 
 {!! BootForm::text(__('Tags'), 'tags')->value(old('tags') ? : implode(',', $model->tags->pluck('tag')->all())) !!}
 
 
-<div class="col-sm-6">
-    {!! BootForm::dateTimeLocal(__('Date'), 'date')->value(old('date') ? : $model->present()->dateTimeOrNow('date'))->addClass('datetimepicker') !!}
-</div>
-<div class="col-sm-6">
-    {!! TranslatableBootForm::hidden('highlight')->value(0) !!}
-    {!! TranslatableBootForm::checkbox(__('Highlight'), 'highlight') !!}
-</div>
-
-<div class="col-sm-6">
-    {!! BootForm::dateTimeLocal(__('Expiry'), 'expiry')->value(old('expiry') ? : $model->present()->dateTimeOrNow('expiry'))->addClass('datetimepicker') !!}
+<div class="row">
+    <div class="col-sm-6">
+        {!! BootForm::dateTimeLocal(__('Publication date'), 'date')->value(old('date') ? : $model->present()->dateTimeOrNow('date'))->addClass('datetimepicker') !!}
+    </div>
+    <div class="col-sm-6">
+        {{-- No default: empty for a new announcement, the stored value on edit. --}}
+        {!! BootForm::dateTimeLocal(__('Expiry date'), 'expiry')->value(session()->hasOldInput() ? old('expiry') : $model->expiry?->format('Y-m-d\TH:i'))->addClass('datetimepicker') !!}
+    </div>
 </div>
 {!! TranslatableBootForm::textarea(__('Summary'), 'summary')->rows(4) !!}
 {!! TranslatableBootForm::textarea(__('Body'), 'body')->addClass('ckeditor-full') !!}
